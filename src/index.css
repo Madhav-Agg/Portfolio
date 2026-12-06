@@ -1,0 +1,284 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* RGB channels so Tailwind alpha utilities (bg-ink/40, border-ink/25…) work in both themes */
+  --paper: 246 241 228;
+  --paper2: 239 232 213;
+  --ink: 22 21 26;
+  --ink2: 74 72 80;
+  --accent: 194 58 32; /* darkened from #d8452b so small accent text passes 4.5:1 on paper */
+  --grain: 0.5;
+  color-scheme: light;
+}
+/* Fluid root size: 16px up to 1280px wide, growing to ~20px at 1920px (capped), so rem-based type and spacing
+   scale with the screen. rem-based so the user's own browser font-size preference is still respected. */
+@media (min-width: 1280px) {
+  html {
+    font-size: clamp(1rem, 0.625vw + 0.5rem, 1.375rem);
+  }
+}
+:root.dark {
+  --paper: 20 20 25;
+  --paper2: 30 29 36;
+  --ink: 236 232 221;
+  --ink2: 166 163 173;
+  --accent: 255 124 94;
+  --grain: 0.25;
+  color-scheme: dark;
+}
+html.theme-fade,
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, fill 0.25s ease, stroke 0.25s ease !important;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+  font-family: "Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Subtle paper grain + faint ruled grid */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--grain);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 0 0.15 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgb(var(--ink) / 0.09) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+::selection {
+  background: rgb(var(--accent));
+  color: rgb(var(--paper));
+}
+
+:focus-visible {
+  outline: 2px dashed rgb(var(--accent));
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 8px;
+  z-index: 100;
+  background: rgb(var(--ink));
+  color: rgb(var(--paper));
+  padding: 8px 14px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.8125rem;
+}
+.skip-link:focus {
+  left: 8px;
+}
+
+/* Section label chip */
+.label-mono {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Text links: underline slides in from the left */
+.ink-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-size: 0% 2px;
+  background-position: 0 100%;
+  transition: background-size 0.25s ease, color 0.15s ease;
+  padding-bottom: 2px;
+}
+.ink-link:hover,
+.ink-link:focus-visible {
+  background-size: 100% 2px;
+  color: rgb(var(--accent));
+}
+
+/* Physical press feel for buttons */
+.press {
+  transition: transform 0.12s ease;
+}
+.press:active {
+  transform: translate(1px, 2px) scale(0.985);
+}
+
+/* Draw-on-hover for sketch strokes */
+.draw-hover path.stroke-redraw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.draw-parent:hover .draw-hover path.stroke-redraw,
+.draw-parent:focus-visible .draw-hover path.stroke-redraw {
+  animation: redraw 0.7s ease forwards;
+}
+@keyframes redraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Moving dash along connectors */
+@keyframes march {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.march {
+  animation: march 1.6s linear infinite;
+}
+.draw-parent:hover .march-hover,
+.draw-parent:focus-within .march-hover {
+  animation: march 0.9s linear infinite;
+}
+
+/* Custom pencil dot — only on fine pointers */
+.pencil-dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 999px;
+  background: rgb(var(--accent));
+  opacity: 0.75;
+  pointer-events: none;
+  z-index: 90;
+  mix-blend-mode: multiply;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .march {
+    animation: none;
+  }
+}
+
+/* ---------- Microinteractions (hover-capable pointers only) ---------- */
+.nudge {
+  transition: translate 0.18s ease;
+}
+.nav-tab::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 1px;
+  height: 5px;
+  background: no-repeat center / 100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.5 Q8 0.5 15 3.5 T30 3 T45 3.5 T59 2.5' fill='none' stroke='%23d8452b' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.22s ease;
+}
+.tilt {
+  transition: translate 0.2s ease, rotate 0.2s ease;
+}
+.corners .c {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 0 solid rgb(var(--accent));
+  opacity: 0;
+  transition: opacity 0.2s ease, translate 0.2s ease;
+}
+.corners .tl { top: -7px; left: -7px; border-top-width: 2px; border-left-width: 2px; }
+.corners .tr { top: -7px; right: -7px; border-top-width: 2px; border-right-width: 2px; }
+.corners .bl { bottom: -7px; left: -7px; border-bottom-width: 2px; border-left-width: 2px; }
+.corners .br { bottom: -7px; right: -7px; border-bottom-width: 2px; border-right-width: 2px; }
+.contact-row,
+.contact-icon,
+.arrow-go {
+  transition: translate 0.2s ease, rotate 0.2s ease, scale 0.2s ease, background-color 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-tab:hover::after {
+    transform: scaleX(1);
+  }
+  .nav-tab[aria-current="true"]::after {
+    display: none;
+  }
+  .draw-parent:hover .nudge,
+  .draw-parent:focus-visible .nudge {
+    translate: 3px -2px;
+  }
+  .tilt:hover {
+    translate: 0 -3px;
+    rotate: -0.4deg;
+  }
+  .tilt-b:hover {
+    rotate: 0.4deg;
+  }
+  .draw-parent:hover .corners .c,
+  .draw-parent:focus-within .corners .c {
+    opacity: 1;
+  }
+  .draw-parent:hover .corners .tl,
+  .draw-parent:hover .corners .tr { translate: 0 -2px; }
+  .draw-parent:hover .corners .bl,
+  .draw-parent:hover .corners .br { translate: 0 2px; }
+  .draw-parent:hover .contact-row {
+    background-color: rgb(var(--paper2));
+    translate: 3px 0;
+  }
+  .draw-parent:hover .contact-icon {
+    rotate: -10deg;
+    scale: 1.15;
+  }
+  .draw-parent:hover .arrow-go {
+    translate: 8px 0;
+  }
+}
+/* Keyboard users get the same feedback as hover */
+.draw-parent:focus-visible .contact-row { background-color: rgb(var(--paper2)); }
+.draw-parent:focus-visible .arrow-go { translate: 8px 0; }
+
+/* Hero hover notes */
+@keyframes note-in {
+  from { opacity: 0; translate: 0 3px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.note-in { animation: note-in 0.16s ease-out both; }

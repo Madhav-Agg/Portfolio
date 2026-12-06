@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f1e4" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      /* Runs before first paint: apply saved theme, else the system theme, so there is no flash. */
+      (function () {
+        try {
+          var t = null;
+          try { t = localStorage.getItem("theme"); } catch (e) {}
+          var dark = t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var r = document.documentElement;
+          if (dark) r.classList.add("dark");
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute("content", dark ? "#141419" : "#f6f1e4");
+        } catch (e) {}
+      })();
+    </script>
+    <meta
+      name="description"
+      content="Madhav Aggarwal — B.Tech Robotics & AI student at Chandigarh Engineering College. Java, Spring Boot and REST API projects."
+    />
+    <title>Madhav Aggarwal — Portfolio</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f6f1e4'/%3E%3Cpath d='M6 24 L11 8 L16 20 L21 8 L26 24' fill='none' stroke='%2316151a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="max-width:40rem;margin:6rem auto;padding:0 1.25rem;font-family:ui-sans-serif,system-ui,sans-serif;line-height:1.6">
+        <strong>Madhav Aggarwal</strong> — B.Tech Robotics &amp; AI student building with Java, Spring Boot and React.
+        This portfolio needs JavaScript. Email: <a href="mailto:aggarwalmadhav44@gmail.com">aggarwalmadhav44@gmail.com</a> ·
+        <a href="/Madhav-Aggarwal-Resume.pdf">Resume (PDF)</a>
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
